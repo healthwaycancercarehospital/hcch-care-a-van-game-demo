@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCCH Care-A-Van Health Trivia</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00B5B2;
+    --teal-dark: #008A88;
+    --coral: #FF6B5B;
+    --gold: #FFD166;
+    --navy: #0A2342;
+    --soft-white: #F7FAFC;
+    --green: #06D6A0;
+    --purple: #845EC2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--navy);
+    color: var(--soft-white);
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Animated background blobs */
+  .bg-blobs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    animation: blobFloat 12s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--teal); top: -100px; left: -100px; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: var(--coral); bottom: -80px; right: -80px; animation-delay: 3s; }
+  .blob3 { width: 300px; height: 300px; background: var(--gold); top: 40%; left: 50%; animation-delay: 6s; }
+
+  @keyframes blobFloat {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px, 40px) scale(1.1); }
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .screen {
+    position: relative;
+    z-index: 10;
+    width: min(95vw, 900px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* LOGO / BRAND */
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .brand-icon {
+    width: 60px; height: 60px;
+    background: var(--teal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 0 6px rgba(0,181,178,0.2);
+  }
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--teal);
+    line-height: 1;
+  }
+  .brand-sub {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+
+  /* ATTRACT / HOME screen */
+  #screen-home .van-graphic {
+    font-size: 5rem;
+    margin: 10px 0;
+    animation: vanBounce 2s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes vanBounce {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+
+  #screen-home h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 0.95;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--coral) 50%, var(--teal) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  #screen-home p {
+    font-size: 1.15rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 520px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: white;
+    border: none;
+    padding: 18px 52px;
+    border-radius: 60px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    box-shadow: 0 8px 30px rgba(0,181,178,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: inherit;
+  }
+  .btn-primary:hover { transform: scale(1.04); box-shadow: 0 12px 40px rgba(0,181,178,0.5); }
+  .btn-primary:hover::after { opacity: 0.08; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .stats-ticker {
+    display: flex;
+    gap: 30px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 40px;
+    padding: 8px 20px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+  }
+  .stat-chip span { color: var(--gold); font-weight: 800; }
+
+  /* CATEGORY PICKER */
+  #screen-categories h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  #screen-categories p { color: rgba(255,255,255,0.6); margin-bottom: 28px; font-size: 1rem; }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    width: 100%;
+  }
+  .cat-card {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 28px 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+    border-radius: inherit;
+  }
+  .cat-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); }
+  .cat-card:hover::before { opacity: 1; }
+
+  .cat-card[data-color="teal"]::before { background: linear-gradient(135deg, rgba(0,181,178,0.15), transparent); }
+  .cat-card[data-color="teal"] .cat-icon { color: var(--teal); }
+  .cat-card[data-color="teal"]:hover { border-color: var(--teal); }
+
+  .cat-card[data-color="coral"]::before { background: linear-gradient(135deg, rgba(255,107,91,0.15), transparent); }
+  .cat-card[data-color="coral"] .cat-icon { color: var(--coral); }
+  .cat-card[data-color="coral"]:hover { border-color: var(--coral); }
+
+  .cat-card[data-color="gold"]::before { background: linear-gradient(135deg, rgba(255,209,102,0.15), transparent); }
+  .cat-card[data-color="gold"] .cat-icon { color: var(--gold); }
+  .cat-card[data-color="gold"]:hover { border-color: var(--gold); }
+
+  .cat-card[data-color="green"]::before { background: linear-gradient(135deg, rgba(6,214,160,0.15), transparent); }
+  .cat-card[data-color="green"] .cat-icon { color: var(--green); }
+  .cat-card[data-color="green"]:hover { border-color: var(--green); }
+
+  .cat-card[data-color="purple"]::before { background: linear-gradient(135deg, rgba(132,94,194,0.15), transparent); }
+  .cat-card[data-color="purple"] .cat-icon { color: var(--purple); }
+  .cat-card[data-color="purple"]:hover { border-color: var(--purple); }
+
+  .cat-icon { font-size: 2.8rem; margin-bottom: 10px; }
+  .cat-name { font-weight: 800; font-size: 1rem; }
+  .cat-count { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+  /* QUIZ screen */
+  .quiz-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-progress-wrap { flex: 1; }
+  .q-label { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+  .q-progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 280px;
+  }
+  .q-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .q-score-badge {
+    background: rgba(255,209,102,0.12);
+    border: 1.5px solid rgba(255,209,102,0.3);
+    color: var(--gold);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .timer-ring {
+    position: relative;
+    width: 64px; height: 64px;
+    flex-shrink: 0;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring .bg-ring { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 5; }
+  .timer-ring .progress-ring {
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s;
+    stroke-dasharray: 163;
+    stroke-dashoffset: 0;
+  }
+  .timer-text {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+  }
+
+  .category-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,181,178,0.12);
+    border: 1px solid rgba(0,181,178,0.3);
+    color: var(--teal);
+    border-radius: 30px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .question-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 32px 36px;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    width: 100%;
+  }
+  @media (max-width: 540px) { .answers-grid { grid-template-columns: 1fr; } }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 18px 20px;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .answer-btn .letter {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(0,181,178,0.1);
+    transform: translateX(4px);
+  }
+  .answer-btn:hover:not(:disabled) .letter {
+    background: var(--teal);
+  }
+  .answer-btn.correct {
+    border-color: var(--green);
+    background: rgba(6,214,160,0.15);
+    animation: correctPulse 0.4s ease;
+  }
+  .answer-btn.correct .letter { background: var(--green); color: var(--navy); }
+  .answer-btn.wrong {
+    border-color: var(--coral);
+    background: rgba(255,107,91,0.12);
+    opacity: 0.7;
+  }
+  .answer-btn.wrong .letter { background: var(--coral); }
+  .answer-btn:disabled { cursor: default; }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  /* Feedback strip */
+  .feedback-strip {
+    width: 100%;
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    animation: fadeUp 0.3s ease;
+  }
+  .feedback-strip.show { display: flex; }
+  .feedback-strip.correct-fb { background: rgba(6,214,160,0.15); border: 1.5px solid rgba(6,214,160,0.4); color: var(--green); }
+  .feedback-strip.wrong-fb { background: rgba(255,107,91,0.12); border: 1.5px solid rgba(255,107,91,0.3); color: var(--coral); }
+  .feedback-fact { font-size: 0.85rem; font-weight: 400; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+  .next-btn {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 40px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.2s;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { transform: scale(1.04); }
+
+  /* RESULTS screen */
+  #screen-results .trophy { font-size: 5rem; margin: 10px 0; animation: trophyWiggle 1s ease-in-out 0.5s; }
+  @keyframes trophyWiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+
+  #screen-results h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .score-display {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold);
+    line-height: 1;
+    margin: 10px 0;
+  }
+  .score-display span { font-size: 0.5em; color: rgba(255,255,255,0.4); }
+  .result-message { color: rgba(255,255,255,0.7); max-width: 460px; margin: 10px auto 24px; line-height: 1.6; }
+  .hcch-cta {
+    background: rgba(0,181,178,0.1);
+    border: 1.5px solid rgba(0,181,178,0.3);
+    border-radius: 16px;
+    padding: 16px 24px;
+    max-width: 500px;
+    width: 100%;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+  .hcch-cta strong { color: var(--teal); }
+
+  .result-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 60px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.05); }
+
+  /* IDLE attract animation */
+  .pulse-ring {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 2px solid var(--teal);
+    opacity: 0;
+    animation: pulseOut 3s ease-out infinite;
+  }
+  .pulse-ring:nth-child(2) { animation-delay: 1s; }
+  .pulse-ring:nth-child(3) { animation-delay: 2s; }
+  @keyframes pulseOut {
+    0% { opacity: 0.6; transform: scale(0.9); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+
+  /* Floating health icons background */
+  .floating-icons {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .float-icon {
+    position: absolute;
+    font-size: 1.8rem;
+    opacity: 0.06;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.06; }
+    90% { opacity: 0.06; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="floating-icons" id="floatingIcons"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <div class="brand-bar">
+    <div class="brand-icon" style="position:relative;">
+      <span style="font-size:1.8rem;">🏥</span>
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring"></div>
+    </div>
+    <div>
+      <div class="brand-name">HCCH Care-A-Van</div>
+      <div class="brand-sub">Heathway Cancer Care Hospital</div>
+    </div>
+  </div>
+
+  <span class="van-graphic">🚐</span>
+
+  <h1>Health<br>Trivia<br>Challenge!</h1>
+  <p>Test your wellness knowledge, learn something new, and take control of your health — one question at a time.</p>
+
+  <button class="btn-primary" onclick="goToCategories()">▶ &nbsp;Tap to Play</button>
+
+  <div class="stats-ticker">
+    <div class="stat-chip"><span>5</span> Categories</div>
+    <div class="stat-chip"><span>25+</span> Questions</div>
+    <div class="stat-chip"><span>Free</span> to Play</div>
+  </div>
+</div>
+
+<!-- CATEGORY SCREEN -->
+<div class="screen" id="screen-categories">
+  <div class="brand-bar" style="margin-bottom:16px;">
+    <div class="brand-icon"><span>🏥</span></div>
+    <div>
+      <div class="brand-name">HCCH Care-A-Van</div>
+      <div class="brand-sub">Heathway Cancer Care Hospital</div>
+    </div>
+  </div>
+  <h2>Choose Your Category</h2>
+  <p>Pick a topic to start your 5-question challenge!</p>
+  <div class="category-grid" id="categoryGrid"></div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <div class="q-progress-wrap">
+      <div class="q-label">Question <span id="qNum">1</span> of 5</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="timer-ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle class="bg-ring" cx="32" cy="32" r="26"/>
+        <circle class="progress-ring" id="timerRing" cx="32" cy="32" r="26"/>
+      </svg>
+      <div class="timer-text" id="timerText">15</div>
+    </div>
+    <div class="q-score-badge">⭐ <span id="scoreDisplay">0</span></div>
+  </div>
+
+  <div class="category-pill" id="catPill">🌿 Nutrition</div>
+  <div class="question-card">
+    <div class="question-text" id="questionText">Loading...</div>
+  </div>
+
+  <div class="answers-grid" id="answersGrid"></div>
+
+  <div class="feedback-strip" id="feedbackStrip">
+    <span id="feedbackIcon">✓</span>
+    <div>
+      <div id="feedbackMsg"></div>
+      <div class="feedback-fact" id="feedbackFact"></div>
+    </div>
+  </div>
+
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div class="screen" id="screen-results">
+  <div class="brand-bar">
+    <div class="brand-icon"><span>🏥</span></div>
+    <div>
+      <div class="brand-name">HCCH Care-A-Van</div>
+      <div class="brand-sub">Heathway Cancer Care Hospital</div>
+    </div>
+  </div>
+
+  <div class="trophy" id="trophyEmoji">🏆</div>
+  <h2 id="resultHeading">Great Job!</h2>
+  <div class="score-display" id="finalScore">4 <span>/ 5</span></div>
+  <p class="result-message" id="resultMsg">You're a health champion! Knowledge is one of the best tools for staying well.</p>
+
+  <div class="hcch-cta">
+    <strong>Want to learn more?</strong><br>
+    Heathway Cancer Care Hospital is here for your community. Speak with our team today about screening, prevention & support services. 💙
+  </div>
+
+  <div class="result-actions">
+    <button class="btn-primary" onclick="goToCategories()">🔄 Play Again</button>
+    <button class="btn-outline" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+// ============================
+// DATA
+// ============================
+const categories = [
+  {
+    id: 'prevention',
+    name: 'Cancer Prevention',
+    icon: '🛡️',
+    color: 'teal',
+    questions: [
+      { q: "Which lifestyle habit is the single biggest preventable cause of cancer?", a: ["Smoking", "Poor diet", "Lack of exercise", "Stress"], correct: 0, fact: "Tobacco use causes about 22% of cancer deaths worldwide." },
+      { q: "Regular screening for which cancer involves a colonoscopy?", a: ["Lung cancer", "Colorectal cancer", "Breast cancer", "Prostate cancer"], correct: 1, fact: "Colonoscopies can detect colorectal cancer early, when it's most treatable." },
+      { q: "Which vitamin, produced by sunlight exposure, is linked to reduced cancer risk?", a: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], correct: 2, fact: "Adequate Vitamin D levels are associated with lower risk of several cancers." },
+      { q: "At what age do most guidelines recommend women begin annual mammograms?", a: ["30", "40", "50", "60"], correct: 1, fact: "Many organisations recommend mammograms starting at age 40 for average-risk women." },
+      { q: "Which of these foods is considered a cancer-fighting 'superfood'?", a: ["White bread", "Broccoli", "Processed meat", "Margarine"], correct: 1, fact: "Cruciferous vegetables like broccoli contain sulforaphane, which may help fight cancer." }
+    ]
+  },
+  {
+    id: 'nutrition',
+    name: 'Healthy Eating',
+    icon: '🥦',
+    color: 'green',
+    questions: [
+      { q: "How many servings of fruits and vegetables does the WHO recommend per day?", a: ["2 servings", "3 servings", "At least 5 servings", "10 servings"], correct: 2, fact: "The WHO recommends at least 400g (5 portions) of fruit and vegetables daily." },
+      { q: "Which type of fat is considered 'heart-healthy'?", a: ["Trans fat", "Saturated fat", "Unsaturated fat", "Hydrogenated fat"], correct: 2, fact: "Unsaturated fats found in olive oil, avocado, and nuts support heart health." },
+      { q: "What is the maximum recommended daily intake of added sugar for an adult?", a: ["25g (6 tsp)", "50g (12 tsp)", "75g (18 tsp)", "100g (24 tsp)"], correct: 0, fact: "The WHO recommends limiting free sugars to less than 25g per day for adults." },
+      { q: "Which nutrient is essential for building and repairing body tissues?", a: ["Carbohydrates", "Fibre", "Protein", "Sugar"], correct: 2, fact: "Protein is made up of amino acids, the building blocks of all body tissues." },
+      { q: "Which colour of fruit and vegetables are rich in antioxidants called lycopene?", a: ["Green", "Blue/Purple", "Orange/Yellow", "Red"], correct: 3, fact: "Red foods like tomatoes and watermelon are high in lycopene, a powerful antioxidant." }
+    ]
+  },
+  {
+    id: 'mentalhealth',
+    name: 'Mind & Wellbeing',
+    icon: '🧠',
+    color: 'purple',
+    questions: [
+      { q: "How many minutes of mindfulness or meditation per day can reduce stress levels?", a: ["5 minutes", "10 minutes", "1 hour", "2 hours"], correct: 1, fact: "Studies show even 10 minutes of daily mindfulness significantly reduces stress." },
+      { q: "Which hormone is often called the 'feel-good' chemical in the brain?", a: ["Cortisol", "Adrenaline", "Serotonin", "Insulin"], correct: 2, fact: "Serotonin helps regulate mood, sleep, and appetite. Exercise boosts its levels." },
+      { q: "How much sleep do most adults need per night for optimal health?", a: ["4–5 hours", "5–6 hours", "7–9 hours", "10–12 hours"], correct: 2, fact: "Adults need 7–9 hours of sleep. Chronic sleep deprivation raises disease risk." },
+      { q: "Which activity has been shown to improve mental health AND reduce cancer risk?", a: ["Gaming", "Regular exercise", "Watching TV", "Skipping meals"], correct: 1, fact: "Regular physical activity reduces risk of several cancers and boosts mental wellbeing." },
+      { q: "What does the 5 Ways to Wellbeing NOT include?", a: ["Connect with others", "Keep learning", "Avoid all social media", "Give to others"], correct: 2, fact: "The 5 Ways are: Connect, Be Active, Take Notice, Keep Learning, and Give." }
+    ]
+  },
+  {
+    id: 'earlysigns',
+    name: 'Know the Signs',
+    icon: '🔍',
+    color: 'coral',
+    questions: [
+      { q: "Which of these is a common early warning sign of cancer that should prompt a GP visit?", a: ["Occasional headache", "Unexplained weight loss", "Feeling tired after exercise", "Mild seasonal sneezing"], correct: 1, fact: "Unexplained weight loss of 10+ lbs can be an early sign of several cancers." },
+      { q: "A new mole that changes shape or colour could be a sign of which cancer?", a: ["Breast cancer", "Lung cancer", "Melanoma (skin cancer)", "Bowel cancer"], correct: 2, fact: "Use the ABCDE rule: Asymmetry, Border, Colour, Diameter, Evolving." },
+      { q: "How often should women perform a self breast examination?", a: ["Once a year", "Monthly", "Every 5 years", "Only after symptoms"], correct: 1, fact: "Monthly self-exams help women notice changes early and seek timely care." },
+      { q: "Persistent coughing or hoarseness lasting more than 3 weeks should be:", a: ["Ignored — it's just a cold", "Treated with honey only", "Discussed with a doctor", "Always an emergency"], correct: 2, fact: "Persistent cough can be a sign of lung cancer or other conditions worth checking." },
+      { q: "Which screening test checks for cervical cancer?", a: ["MRI scan", "Blood test", "Smear test (cervical screening)", "Ultrasound"], correct: 2, fact: "Regular cervical screening (smear tests) has dramatically reduced cervical cancer deaths." }
+    ]
+  },
+  {
+    id: 'community',
+    name: 'Community & Care',
+    icon: '❤️',
+    color: 'gold',
+    questions: [
+      { q: "What does HCCH stand for?", a: ["Health Centre for Community Health", "Heathway Cancer Care Hospital", "Healthcare Community Champions Hub", "Healthy Citizens Care Hub"], correct: 1, fact: "Heathway Cancer Care Hospital is dedicated to serving the local community with expert care." },
+      { q: "What is one key benefit of community health events like the Care-A-Van?", a: ["They replace hospitals entirely", "They bring healthcare information directly to people", "They only serve people over 60", "They are only for cancer patients"], correct: 1, fact: "Community outreach improves access to health info for people who might not visit a clinic." },
+      { q: "Which of these is a form of peer support for cancer patients?", a: ["Support groups", "Ignoring the diagnosis", "Avoiding talking about illness", "Watching TV alone"], correct: 0, fact: "Support groups reduce isolation and improve emotional wellbeing for cancer patients." },
+      { q: "What percentage of cancers are estimated to be preventable through lifestyle changes?", a: ["10%", "20%", "30–50%", "80%"], correct: 2, fact: "Cancer Research UK estimates around 38% of cancers could be prevented through lifestyle changes." },
+      { q: "The Care-A-Van visits communities to...", a: ["Sell medical equipment", "Provide cancer treatment", "Raise awareness and connect people with care", "Replace GP surgeries"], correct: 2, fact: "Community events like the Care-A-Van are vital for early awareness and connecting people to support." }
+    ]
+  }
+];
+
+// ============================
+// STATE
+// ============================
+let currentCat = null;
+let currentQuestions = [];
+let currentQIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 15;
+let answered = false;
+const TIMER_MAX = 15;
+const CIRCUMFERENCE = 163;
+
+// ============================
+// INIT
+// ============================
+function init() {
+  buildCategoryGrid();
+  buildFloatingIcons();
+}
+
+function buildFloatingIcons() {
+  const icons = ['💊','🩺','❤️','🍎','🥦','🏃','🧬','🔬','💉','🫁','🩻','🌿','🧠','🌞','💪'];
+  const container = document.getElementById('floatingIcons');
+  icons.forEach((icon, i) => {
+    const el = document.createElement('div');
+    el.className = 'float-icon';
+    el.textContent = icon;
+    el.style.left = (5 + Math.random() * 90) + '%';
+    el.style.animationDuration = (18 + Math.random() * 20) + 's';
+    el.style.animationDelay = (Math.random() * 20) + 's';
+    el.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+    container.appendChild(el);
+  });
+}
+
+function buildCategoryGrid() {
+  const grid = document.getElementById('categoryGrid');
+  grid.innerHTML = categories.map(cat => `
+    <div class="cat-card" data-color="${cat.color}" onclick="startQuiz('${cat.id}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-count">5 Questions</div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// NAVIGATION
+// ============================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  target.style.display = 'flex';
+  setTimeout(() => target.classList.add('active'), 10);
+}
+
+function goHome() { clearTimer(); showScreen('screen-home'); }
+function goToCategories() { clearTimer(); showScreen('screen-categories'); }
+
+function startQuiz(catId) {
+  currentCat = categories.find(c => c.id === catId);
+  currentQuestions = shuffle([...currentCat.questions]).slice(0, 5);
+  currentQIndex = 0;
+  score = 0;
+  showScreen('screen-quiz');
+  loadQuestion();
+}
+
+// ============================
+// QUIZ LOGIC
+// ============================
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = currentQuestions[currentQIndex];
+  const progress = ((currentQIndex) / 5) * 100;
+
+  document.getElementById('qNum').textContent = currentQIndex + 1;
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('catPill').textContent = currentCat.icon + ' ' + currentCat.name;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('feedbackStrip').className = 'feedback-strip';
+  document.getElementById('nextBtn').className = 'next-btn';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = q.a.map((ans, i) => `
+    <button class="answer-btn" onclick="selectAnswer(${i})">
+      <div class="letter">${letters[i]}</div>
+      <span>${ans}</span>
+    </button>
+  `).join('');
+
+  startTimer();
+}
+
+function startTimer() {
+  clearTimer();
+  timeLeft = TIMER_MAX;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearTimer();
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function clearTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function updateTimerUI() {
+  const frac = timeLeft / TIMER_MAX;
+  const offset = CIRCUMFERENCE * (1 - frac);
+  const ring = document.getElementById('timerRing');
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = frac > 0.5 ? 'var(--teal)' : frac > 0.25 ? 'var(--gold)' : 'var(--coral)';
+  document.getElementById('timerText').textContent = timeLeft;
+}
+
+function timeUp() {
+  answered = true;
+  const q = currentQuestions[currentQIndex];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.correct].classList.add('correct');
+  showFeedback(false, "⏰ Time's up!", q.fact, q.a[q.correct]);
+  document.getElementById('nextBtn').className = 'next-btn show';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  clearTimer();
+
+  const q = currentQuestions[currentQIndex];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === q.correct) {
+    score++;
+    btns[idx].classList.add('correct');
+    document.getElementById('scoreDisplay').textContent = score;
+    showFeedback(true, '✓ Correct! Well done!', q.fact);
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+    showFeedback(false, '✗ Not quite...', q.fact, q.a[q.correct]);
+  }
+
+  document.getElementById('nextBtn').className = 'next-btn show';
+}
+
+function showFeedback(correct, msg, fact, correctAns) {
+  const strip = document.getElementById('feedbackStrip');
+  const msgEl = document.getElementById('feedbackMsg');
+  const factEl = document.getElementById('feedbackFact');
+
+  msgEl.textContent = msg + ((!correct && correctAns) ? ` The answer was: ${correctAns}` : '');
+  factEl.textContent = '💡 ' + fact;
+  strip.className = 'feedback-strip show ' + (correct ? 'correct-fb' : 'wrong-fb');
+}
+
+function nextQuestion() {
+  currentQIndex++;
+  if (currentQIndex >= 5) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ============================
+// RESULTS
+// ============================
+function showResults() {
+  document.getElementById('progressFill').style.width = '100%';
+  showScreen('screen-results');
+
+  document.getElementById('finalScore').innerHTML = `${score} <span>/ 5</span>`;
+
+  let emoji, heading, msg;
+  if (score === 5) {
+    emoji = '🏆'; heading = 'Perfect Score!';
+    msg = "You're a true health champion! Your knowledge could make a real difference in your community. Spread the word!";
+    launchConfetti();
+  } else if (score >= 3) {
+    emoji = '⭐'; heading = 'Great Job!';
+    msg = "Solid health knowledge! Every fact you know is a step towards a healthier life. Keep it up!";
+  } else {
+    emoji = '💙'; heading = 'Keep Learning!';
+    msg = "Health knowledge takes time to build. You've already started — that's what matters most. Talk to our team today!";
+  }
+
+  document.getElementById('trophyEmoji').textContent = emoji;
+  document.getElementById('resultHeading').textContent = heading;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+// ============================
+// CONFETTI
+// ============================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#00B5B2','#FF6B5B','#FFD166','#06D6A0','#845EC2','#FFFFFF'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    w: 8 + Math.random() * 8,
+    h: 4 + Math.random() * 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    speed: 2 + Math.random() * 4,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.2,
+    drift: (Math.random() - 0.5) * 1.5
+  }));
+
+  let frame;
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.speed;
+      p.x += p.drift;
+      p.angle += p.spin;
+      if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    t++;
+    if (t < 300) frame = requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+  if (frame) cancelAnimationFrame(frame);
+  draw();
+}
+
+init();
+</script>
+</body>
+</html>
